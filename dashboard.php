@@ -8,6 +8,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
     verify_csrf();
     $reportId = trim((string)($_POST['report_id'] ?? ''));
     if ($reportId !== '') {
+        $owner = $pdo->prepare('SELECT reported_by_email FROM reports WHERE id = ? LIMIT 1');
+        $owner->execute([$reportId]);
+        $ownerEmail = strtolower(trim((string)$owner->fetchColumn()));
+        if ($ownerEmail !== '' && $ownerEmail === strtolower(trim($user['email']))) {
+            flash_set('error', 'You cannot endorse your own report.');
+            redirect_to($_SERVER['REQUEST_URI'] ?? 'dashboard.php');
+        }
         $chk = $pdo->prepare('SELECT 1 FROM report_upvotes WHERE report_id = ? AND user_id = ?');
         $chk->execute([$reportId, $user['id']]);
         if ($chk->fetch()) {
@@ -322,6 +329,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
 
               <div class="flex-wrap-gap">
+                <?php $isOwnReport = strtolower(trim((string)($r['reported_by_email'] ?? ''))) === strtolower(trim($user['email'])); ?>
+                <?php if (!$isOwnReport): ?>
                 <form method="POST">
                   <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                   <input type="hidden" name="action" value="toggle_upvote">
@@ -330,6 +339,9 @@ require_once __DIR__ . '/includes/header.php';
                     Me Too (<?= (int)$r['upvotes'] ?>)
                   </button>
                 </form>
+                <?php else: ?>
+                <span class="btn btn-sm btn-outline tabular-nums" style="pointer-events:none;">Me Too (<?= (int)$r['upvotes'] ?>)</span>
+                <?php endif; ?>
                 <span class="badge <?= $badgeCls ?>"><?= e($r['status']) ?></span>
                 <a href="track_report.php?id=<?= urlencode($r['id']) ?>" class="btn btn-outline btn-sm">Track →</a>
               </div>

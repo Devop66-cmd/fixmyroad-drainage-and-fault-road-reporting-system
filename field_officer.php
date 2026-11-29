@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $action = $_POST['action'] ?? '';
     $nowLabel = date('Y-m-d H:i');
+    $seesEveryCrew = in_array($user['role'], ['Supervisor', 'Administrator'], true);
 
     if ($action === 'update_work_order') {
         $reportId = trim((string)($_POST['report_id'] ?? ''));
@@ -16,6 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $valid = ['Pending', 'In Progress', 'Resolved'];
         if (!in_array($nextStatus, $valid, true)) $nextStatus = 'In Progress';
+
+        $existingStmt = $pdo->prepare('SELECT assigned_officer FROM reports WHERE id = ? LIMIT 1');
+        $existingStmt->execute([$reportId]);
+        $assignedTo = (string)($existingStmt->fetchColumn() ?: '');
+        if (!$seesEveryCrew && strcasecmp(trim($assignedTo), trim($user['name'])) !== 0) {
+            flash_set('error', 'This work order is not assigned to you.');
+            redirect_to('field_officer.php');
+        }
 
         if ($nextStatus === 'Resolved') {
             $sql = "UPDATE reports SET status = 'Resolved', resolved_at = NOW(), confirmation_state = 'awaiting_confirmation', confirmation_expires_at = DATE_ADD(NOW(), INTERVAL 48 HOUR)"
@@ -31,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $pdo->prepare('INSERT INTO report_updates (report_id, timestamp_label, text, author, update_type, photo_url) VALUES (?, ?, ?, ?, ?, ?)')
-            ->execute([$reportId, $nowLabel, $note, $user['name'] . ' (Field Officer)', $nextStatus === 'Resolved' ? 'resolved' : 'work_progress', $afterPhoto]);
+            ->execute([$reportId, $nowLabel, $note, $user['name'] . ' (' . $user['role'] . ')', $nextStatus === 'Resolved' ? 'resolved' : 'work_progress', $afterPhoto]);
 
         log_audit($user['name'], $user['role'], 'Updated Field Work Order', $reportId, "Status set to $nextStatus. $note", 'status');
         flash_set('success', "Work order $reportId updated to $nextStatus.");
@@ -43,6 +52,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $siltKg = max(0, (int)($_POST['silt_cleared_kg'] ?? 0));
         $notes = trim((string)($_POST['notes'] ?? 'Completed scheduled preventive drainage inspection.'));
 
+        $taskStmt = $pdo->prepare('SELECT assigned_officer FROM maintenance_tasks WHERE id = ? LIMIT 1');
+        $taskStmt->execute([$taskId]);
+        $assignedTo = (string)($taskStmt->fetchColumn() ?: '');
+        if (!$seesEveryCrew && strcasecmp(trim($assignedTo), trim($user['name'])) !== 0) {
+            flash_set('error', 'This maintenance cycle is not assigned to you.');
+            redirect_to('field_officer.php');
+        }
+
         $pdo->prepare("UPDATE maintenance_tasks SET status = 'Completed', last_completed_date = CURDATE(), next_due_date = DATE_ADD(CURDATE(), INTERVAL 30 DAY), silt_cleared_kg = silt_cleared_kg + ?, notes = ? WHERE id = ?")
             ->execute([$siltKg, $notes, $taskId]);
         log_audit($user['name'], $user['role'], 'Completed Preventive Inspection', $taskId, "$notes (Cleared {$siltKg}kg silt).", 'maintenance');
@@ -51,8 +68,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$workOrders = $pdo->query("SELECT * FROM reports WHERE status IN ('Pending', 'In Progress') ORDER BY FIELD(priority, 'Urgent', 'High', 'Medium', 'Low'), created_at DESC")->fetchAll();
-$maintenance = $pdo->query('SELECT * FROM maintenance_tasks ORDER BY next_due_date ASC')->fetchAll();
+$seesEveryCrew = in_array($user['role'], ['Supervisor', 'Administrator'], true);
+if ($seesEveryCrew) {
+    $workOrders = $pdo->query("SELECT * FROM reports WHERE status IN ('Pending', 'In Progress') ORDER BY FIELD(priority, 'Urgent', 'High', 'Medium', 'Low'), created_at DESC")->fetchAll();
+    $maintenance = $pdo->query("SELECT * FROM maintenance_tasks WHERE status <> 'Completed' ORDER BY next_due_date ASC")->fetchAll();
+} else {
+    $workStmt = $pdo->prepare("SELECT * FROM reports WHERE status IN ('Pending', 'In Progress') AND LOWER(assigned_officer) = LOWER(?) ORDER BY FIELD(priority, 'Urgent', 'High', 'Medium', 'Low'), created_at DESC");
+    $workStmt->execute([$user['name']]);
+    $workOrders = $workStmt->fetchAll();
+    $taskStmt = $pdo->prepare("SELECT * FROM maintenance_tasks WHERE status <> 'Completed' AND LOWER(assigned_officer) = LOWER(?) ORDER BY next_due_date ASC");
+    $taskStmt->execute([$user['name']]);
+    $maintenance = $taskStmt->fetchAll();
+}
 
 $pageTitle = 'Field Officer Work Orders - FixMyRoad';
 $activePage = 'officer';
@@ -72,6 +99,9 @@ require_once __DIR__ . '/includes/header.php';
   <section class="stack-md">
     <h2 class="section-title">Active Road &amp; Drainage Repairs (<?= count($workOrders) ?>)</h2>
     <div class="grid-2">
+      <?php if (!$workOrders): ?>
+        <div class="card text-sm text-muted">No open work orders are assigned to you.</div>
+      <?php endif; ?>
       <?php foreach ($workOrders as $r):
         $sla = get_sla_status($r);
       ?>
@@ -121,6 +151,9 @@ require_once __DIR__ . '/includes/header.php';
   <section class="card stack-md">
     <h2 class="section-title">Preventive Drainage &amp; Road Maintenance Cycles</h2>
     <div class="grid-3">
+      <?php if (!$maintenance): ?>
+        <div class="text-sm text-muted">No open maintenance cycles are assigned to you.</div>
+      <?php endif; ?>
       <?php foreach ($maintenance as $pm): ?>
         <div class="card-muted stack-sm">
           <div>

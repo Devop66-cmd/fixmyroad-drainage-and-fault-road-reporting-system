@@ -74,10 +74,10 @@ require_once __DIR__ . '/includes/header.php';
       <div class="page-eyebrow">Open Municipal Accountability · Kansanga Pilot</div>
       <h1 class="page-title">Public Road &amp; Drainage Transparency Ledger</h1>
     </div>
-    <!-- <a href="public_data.php?export=csv&status=<?= urlencode($statusFilter) ?>&category=<?= urlencode($categoryFilter) ?>&q=<?= urlencode($search) ?>"
+    <a href="public_data.php?export=csv&status=<?= urlencode($statusFilter) ?>&category=<?= urlencode($categoryFilter) ?>&q=<?= urlencode($search) ?>"
        class="btn btn-success">
       Download Open Data CSV
-    </a> -->
+    </a>
   </div>
 
   <!-- Summary Metrics -->

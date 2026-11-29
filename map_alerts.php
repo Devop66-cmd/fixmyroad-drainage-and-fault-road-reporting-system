@@ -8,7 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'mark_read') {
         $nid = (int)($_POST['notif_id'] ?? 0);
-        $pdo->prepare('UPDATE notifications SET is_read = 1 WHERE id = ?')->execute([$nid]);
+        $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND (target_role = 'All' OR target_role = ?)")
+            ->execute([$nid, $user['role']]);
         redirect_to('map_alerts.php');
     }
     if ($action === 'mark_all_read') {
