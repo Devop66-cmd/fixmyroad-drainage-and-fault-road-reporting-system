@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'add_comment') {
         $text = trim((string)($_POST['comment_text'] ?? ''));
-        $isOfficial = ($actor['role'] !== 'Community Member' && !empty($_POST['is_official_question'])) ? 1 : 0;
+        $isOfficial = (user_can($actor, 'post_official_comments') && !empty($_POST['is_official_question'])) ? 1 : 0;
         if (strlen($text) >= 2) {
             $pdo->prepare('INSERT INTO report_comments (report_id, author_id, author_name, author_role, text, is_official_question) VALUES (?, ?, ?, ?, ?, ?)')
                 ->execute([$reportId, $actor['id'], $actor['name'], $actor['role'], $text, $isOfficial]);
@@ -154,7 +154,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
     <div class="flex-wrap-gap">
       <span class="badge <?= $statusBadge ?>"><?= e($report['status']) ?></span>
-      <a href="<?= $user ? 'dashboard.php' : 'index.php' ?>" class="btn btn-outline">← Back</a>
+      <a href="<?= $user ? e(role_home($user['role'])) : 'index.php' ?>" class="btn btn-outline">← Back</a>
     </div>
   </div>
 
@@ -267,7 +267,7 @@ require_once __DIR__ . '/includes/header.php';
             <input type="hidden" name="action" value="add_comment">
             <textarea name="comment_text" rows="2" required placeholder="Add a clarification, landmark detail, or field question..." class="form-control"></textarea>
             <div class="row-between">
-              <?php if ($user['role'] !== 'Community Member'): ?>
+              <?php if ($user && user_can($user, 'post_official_comments')): ?>
                 <label class="text-xs font-bold" style="display:flex; align-items:center; gap:6px;">
                   <input type="checkbox" name="is_official_question" value="1">
                   <span>Mark as Official Clarification Question</span>
@@ -305,7 +305,7 @@ require_once __DIR__ . '/includes/header.php';
               <p class="text-xs"><?= e($report['feedback_comment']) ?></p>
               <div class="text-xs">By <?= e($report['feedback_author']) ?></div>
             </div>
-          <?php elseif ($user): ?>
+          <?php elseif ($user && $isOwner && user_can($user, 'submit_feedback')): ?>
             <form method="POST" class="stack-sm">
               <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
               <input type="hidden" name="action" value="submit_feedback">

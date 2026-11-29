@@ -28,6 +28,13 @@ check(!in_array('change_user_roles', $roles['Community Member'], true), 'citizen
 check(!in_array('manage_all_reports', $roles['Field Officer'], true), 'officer cannot dispatch all reports');
 check(in_array('change_user_roles', $roles['Administrator'], true), 'admin can change roles');
 check(user_can(['role' => 'Community Member'], 'report_fault'), 'citizen can report');
+check(user_can(['role' => 'Field Officer'], 'report_fault'), 'officer can log a fault found on site');
+check(user_can(['role' => 'Local Council'], 'report_fault'), 'local council can report');
+check(!user_can(['role' => 'Administrator'], 'report_fault'), 'admin does not file citizen reports');
+check(!user_can(['role' => 'Supervisor'], 'report_fault'), 'supervisor does not file citizen reports');
+check(!user_can(['role' => 'Page Moderator'], 'report_fault'), 'moderator does not file citizen reports');
+check(!user_can(['role' => 'Administrator'], 'upvote_reports'), 'admin does not endorse');
+check(!user_can(['role' => 'Page Moderator'], 'post_official_comments'), 'moderator does not post official questions');
 check(!user_can(['role' => 'Community Member'], 'access_admin_dashboard'), 'citizen blocked from admin');
 check(tabs_for_role('Page Moderator') === ['notices'], 'moderator tabs');
 check(!action_allowed_for_role('Supervisor', 'delete_user'), 'supervisor cannot delete users');

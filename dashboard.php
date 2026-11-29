@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
 $user = require_login();
+if (!user_can($user, 'view_own_reports') && !user_can($user, 'view_parish_reports') && !user_can($user, 'view_community_feed')) {
+    redirect_to(role_home($user['role']));
+}
 $pdo = db();
 
 // Handle "Me Too" Upvote Toggle
@@ -13,6 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
         $ownerEmail = strtolower(trim((string)$owner->fetchColumn()));
         if ($ownerEmail !== '' && $ownerEmail === strtolower(trim($user['email']))) {
             flash_set('error', 'You cannot endorse your own report.');
+            redirect_to($_SERVER['REQUEST_URI'] ?? 'dashboard.php');
+        }
+        if (!user_can($user, 'upvote_reports')) {
+            flash_set('error', 'Your role does not endorse resident reports.');
             redirect_to($_SERVER['REQUEST_URI'] ?? 'dashboard.php');
         }
         $chk = $pdo->prepare('SELECT 1 FROM report_upvotes WHERE report_id = ? AND user_id = ?');
@@ -109,7 +116,9 @@ require_once __DIR__ . '/includes/header.php';
           <span>Community Feed</span>
           <span class="tabular-nums"><?= count($allReports) ?></span>
         </a>
+        <?php if (user_can($user, 'report_fault')): ?>
         <a href="report_fault.php" class="sidebar-link"><span>+ Report New Fault</span></a>
+        <?php endif; ?>
         <a href="map_alerts.php" class="sidebar-link"><span>Live Map &amp; Alerts</span></a>
         <a href="public_data.php" class="sidebar-link"><span>Public Transparency</span></a>
         <a href="profile.php" class="sidebar-link"><span>Profile &amp; Hero Badges</span></a>
@@ -135,10 +144,14 @@ require_once __DIR__ . '/includes/header.php';
         <h1 class="page-title">Hello, <?= e($user['name']) ?></h1>
         <p class="page-subtitle">Filter fault reports, track live Kansanga repairs, and review municipal notices.</p>
       </div>
-      <a href="report_fault.php" class="btn btn-primary">+ Report New Fault</a>
+      <div class="flex-wrap-gap">
+        <?php if (user_can($user, 'report_fault')): ?>
+        <a href="report_fault.php" class="btn btn-primary">+ Report New Fault</a>
+        <?php endif; ?>
+      </div>
     </div>
 
-    <!-- Community Hero Card -->
+    <?php if (user_can($user, 'view_own_reports') || user_can($user, 'report_fault')): ?>
     <section class="hero-card row-between">
       <div class="stack-sm" style="flex:1; min-width:250px;">
         <div class="text-xs font-bold" style="color:#fde68a;">
@@ -163,6 +176,7 @@ require_once __DIR__ . '/includes/header.php';
         <a href="public_data.php" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">City Leaderboard</a>
       </div>
     </section>
+    <?php endif; ?>
 
     <!-- 4 Status KPI Cards -->
     <section class="grid-4">
@@ -293,7 +307,7 @@ require_once __DIR__ . '/includes/header.php';
       <?php if (empty($filteredReports)): ?>
         <div class="card-muted stack-sm" style="text-align:center; padding:28px;">
           <p class="text-xs font-bold text-muted">No fault reports match your current filters.</p>
-          <div><a href="report_fault.php" class="btn btn-primary">+ Log New Fault</a></div>
+          <div><?php if (user_can($user, 'report_fault')): ?><a href="report_fault.php" class="btn btn-primary">+ Log New Fault</a><?php endif; ?></div>
         </div>
       <?php else: ?>
         <div class="list-divider">
@@ -330,7 +344,7 @@ require_once __DIR__ . '/includes/header.php';
 
               <div class="flex-wrap-gap">
                 <?php $isOwnReport = strtolower(trim((string)($r['reported_by_email'] ?? ''))) === strtolower(trim($user['email'])); ?>
-                <?php if (!$isOwnReport): ?>
+                <?php if (user_can($user, 'upvote_reports') && !$isOwnReport): ?>
                 <form method="POST">
                   <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                   <input type="hidden" name="action" value="toggle_upvote">
@@ -339,7 +353,7 @@ require_once __DIR__ . '/includes/header.php';
                     Me Too (<?= (int)$r['upvotes'] ?>)
                   </button>
                 </form>
-                <?php else: ?>
+                <?php elseif (user_can($user, 'upvote_reports')): ?>
                 <span class="btn btn-sm btn-outline tabular-nums" style="pointer-events:none;">Me Too (<?= (int)$r['upvotes'] ?>)</span>
                 <?php endif; ?>
                 <span class="badge <?= $badgeCls ?>"><?= e($r['status']) ?></span>

@@ -25,11 +25,14 @@ require_once __DIR__ . '/includes/header.php';
         FixMyRoad connects Kansanga residents directly with municipal field crews along Ggaba Road, Kiwafu, Nabutiti, and KIU Junction — with live GPS pinning, SLA tracking, and 48-hour citizen verification.
       </p>
       <div class="flex-wrap-gap">
-        <a href="report_fault.php" class="btn btn-primary">+ Report a Fault Now</a>
-        <?php if (!current_user()): ?>
+        <?php $viewer = current_user(); ?>
+        <?php if (!$viewer || user_can($viewer, 'report_fault')): ?>
+          <a href="report_fault.php" class="btn btn-primary">+ Report a Fault Now</a>
+        <?php endif; ?>
+        <?php if (!$viewer): ?>
           <a href="login.php" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">Sign In to Portal</a>
         <?php else: ?>
-          <a href="dashboard.php" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">Open My Dashboard</a>
+          <a href="<?= e(role_home($viewer['role'])) ?>" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">Open My Desk</a>
         <?php endif; ?>
         <a href="public_data.php" class="btn" style="color:#cbd5e1;">View Public Data →</a>
       </div>

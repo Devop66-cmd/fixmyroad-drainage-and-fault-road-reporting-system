@@ -555,8 +555,12 @@ require_once __DIR__ . '/includes/header.php';
           <p class="page-subtitle">Real-time MySQL dispatch, SLA compliance, and public notices for Kansanga, Makindye Division.</p>
         </div>
         <div class="flex-wrap-gap">
+          <?php if (user_can($user, 'manage_notices')): ?>
           <a href="admin_dashboard.php?tab=notices" class="btn btn-dark">+ Post Official Notice</a>
+          <?php endif; ?>
+          <?php if (user_can($user, 'configure_sla')): ?>
           <a href="admin_dashboard.php?tab=sla" class="btn btn-danger">SLA Sweep (<?= $overdueCount ?> Overdue)</a>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -754,7 +758,7 @@ require_once __DIR__ . '/includes/header.php';
               <button type="submit" class="btn btn-primary btn-full">Save Dispatch</button>
             </form>
 
-            <?php if ($r['status'] === 'Resolved'): ?>
+            <?php if ($r['status'] === 'Resolved' && user_can($user, 'delete_resolved_reports')): ?>
               <form method="POST" style="text-align:right;" onsubmit="return confirm('Delete resolved report <?= e($r['id']) ?> permanently?');">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="action" value="delete_report">

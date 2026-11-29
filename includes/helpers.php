@@ -32,7 +32,7 @@ function role_privileges(): array {
             'view_assigned_tickets', 'post_official_comments', 'moderate_comments',
         ],
         'Supervisor' => [
-            'report_fault', 'view_own_reports', 'view_community_feed', 'view_public_data', 'view_map',
+            'view_community_feed', 'view_public_data', 'view_map',
             'edit_own_profile', 'update_work_orders', 'view_assigned_tickets',
             'manage_all_reports', 'assign_officers', 'escalate_reports', 'bulk_update_reports',
             'manage_maintenance', 'configure_sla', 'access_admin_dashboard', 'access_field_portal',
@@ -42,8 +42,7 @@ function role_privileges(): array {
             'moderate_comments', 'manage_notices', 'access_admin_dashboard',
         ],
         'Administrator' => [
-            'report_fault', 'view_own_reports', 'view_community_feed', 'upvote_reports',
-            'view_public_data', 'view_map', 'edit_own_profile',
+            'view_community_feed', 'view_public_data', 'view_map', 'edit_own_profile',
             'update_work_orders', 'upload_after_photo', 'complete_maintenance',
             'view_assigned_tickets', 'post_official_comments', 'moderate_comments',
             'manage_all_reports', 'assign_officers', 'escalate_reports', 'bulk_update_reports',

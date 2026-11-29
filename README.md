@@ -13,10 +13,10 @@ Plain PHP 8 and MySQL (XAMPP). The research text mentions Laravel; this pilot us
 |---|---|
 | Community Member | Report faults inside Kansanga, follow tickets, upvote, confirm repairs |
 | Local Council | See the whole parish feed, report, and hide or restore comments. Cannot dispatch |
-| Field Officer | Update assigned work orders and maintenance, hide or restore comments |
-| Supervisor | Assign crews, escalate, bulk-update reports, run the SLA sweep. Cannot manage staff or delete accounts |
-| Page Moderator | Publish and archive official notices, hide or restore comments. Cannot dispatch repairs |
-| Administrator | Full access, including assigning and removing roles |
+| Field Officer | Update assigned work orders and maintenance, hide or restore comments, and log a fault found on site |
+| Supervisor | Assign crews, escalate, bulk-update reports, run the SLA sweep. Does not file resident reports or publish notices |
+| Page Moderator | Publish and archive official notices, hide or restore comments. Cannot dispatch repairs or file reports |
+| Administrator | Full desk access, including assigning and removing roles. Does not file resident reports |
 
 Only an administrator can change roles. The primary administrator (`admin@roads.gov.ug`) cannot be deleted or reassigned.
 

@@ -73,7 +73,9 @@ $flash = flash_get();
         <?php else: ?>
           <a href="dashboard.php" class="nav-link <?= $activePage === 'dashboard' ? 'active' : '' ?>">Dashboard</a>
         <?php endif; ?>
+        <?php if (user_can($authUser, 'report_fault')): ?>
         <a href="report_fault.php" class="nav-link <?= $activePage === 'report' ? 'active' : '' ?>"><?= e(t('report')) ?></a>
+        <?php endif; ?>
         <a href="map_alerts.php" class="nav-link <?= $activePage === 'map' ? 'active' : '' ?>">
           Live Map &amp; Alerts<?= $unreadCount > 0 ? ' (' . $unreadCount . ')' : '' ?>
         </a>

@@ -24,7 +24,10 @@ $portalSettings = get_portal_settings();
       <div class="footer-links">
         <a href="public_data.php">Public Transparency</a>
         <a href="map_alerts.php">Live Kansanga Map</a>
+        <?php $footerUser = function_exists('current_user') ? current_user() : null; ?>
+        <?php if (!$footerUser || user_can($footerUser, 'report_fault')): ?>
         <a href="report_fault.php">Report a Fault</a>
+        <?php endif; ?>
       </div>
       <div style="color:#64748b; padding-top:6px;">&copy; <?= date('Y') ?> FixMyRoad Municipal Pilot</div>
     </div>

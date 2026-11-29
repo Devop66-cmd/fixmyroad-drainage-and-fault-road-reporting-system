@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
 $user = require_login();
+if (!user_can($user, 'report_fault')) {
+    flash_set('error', 'Your role manages existing tickets. It does not file new fault reports.');
+    redirect_to(role_home($user['role']));
+}
 $pdo = db();
 
 $error = null;
