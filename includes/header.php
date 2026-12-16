@@ -46,7 +46,8 @@ $flash = flash_get();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle) ?></title>
-   <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -54,7 +55,7 @@ $flash = flash_get();
 <header class="site-header">
   <div class="header-inner">
     <a href="index.php" class="brand-logo">
-      <div class="brand-badge">FR</div>
+      <img src="assets/logo.jpg" alt="" class="brand-mark" width="42" height="42">
       <div>
         <div class="brand-title">FixMyRoad</div>
         <div class="brand-sub">Kansanga Pilot Portal</div>

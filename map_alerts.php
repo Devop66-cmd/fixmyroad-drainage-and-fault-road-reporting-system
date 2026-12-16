@@ -69,9 +69,9 @@ require_once __DIR__ . '/includes/header.php';
       <div id="kansangaLiveMap" class="map-box-tall"></div>
       <div class="row-between text-xs text-muted">
         <div class="flex-wrap-gap font-bold">
-          <span><span class="map-dot" style="background:#d97706;"></span>Pending</span>
-          <span><span class="map-dot" style="background:#2563eb;"></span>In Progress</span>
-          <span><span class="map-dot" style="background:#059669;"></span>Resolved</span>
+          <span><span class="map-dot" style="background:#111111;"></span>Pending</span>
+          <span><span class="map-dot" style="background:#128a3e;"></span>In Progress</span>
+          <span><span class="map-dot" style="background:#ffffff; border:1px solid #111;"></span>Resolved</span>
           <span><span class="map-dot" style="background:#e11d48;"></span>Escalated</span>
         </div>
         <div class="tabular-nums font-bold">Showing <?= count($visibleReports) ?> Kansanga pins</div>
@@ -131,16 +131,16 @@ window.addEventListener('DOMContentLoaded', () => {
     const map = L.map('kansangaLiveMap').setView([<?= KANSANGA_CENTER_LAT ?>, <?= KANSANGA_CENTER_LNG ?>], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
     L.rectangle([[<?= KANSANGA_MIN_LAT ?>, <?= KANSANGA_MIN_LNG ?>], [<?= KANSANGA_MAX_LAT ?>, <?= KANSANGA_MAX_LNG ?>]], {
-      color: '#2563eb', weight: 1.5, fillOpacity: 0.04, dashArray: '5,5'
+      color: '#128a3e', weight: 1.5, fillOpacity: 0.04, dashArray: '5,5'
     }).addTo(map);
 
     const markers = <?= json_encode($mapMarkers, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     markers.forEach((m) => {
       const color = m.escalated && m.status !== 'Resolved' ? '#e11d48'
-        : m.status === 'Resolved' ? '#059669'
-        : m.status === 'In Progress' ? '#2563eb' : '#d97706';
+        : m.status === 'Resolved' ? '#ffffff'
+        : m.status === 'In Progress' ? '#128a3e' : '#111111';
       const dot = L.circleMarker([m.lat, m.lng], {
-        radius: 9, color: '#ffffff', weight: 2, fillColor: color, fillOpacity: 0.92
+        radius: 9, color: '#0a0a0a', weight: 2, fillColor: color, fillOpacity: 0.95
       }).addTo(map);
       const safeTitle = m.title.replace(/</g, '&lt;');
       const safeLoc = m.location.replace(/</g, '&lt;');
@@ -149,7 +149,7 @@ window.addEventListener('DOMContentLoaded', () => {
         `<div style="font-weight:800;color:#0f172a;">${m.id} · ${m.status}</div>` +
         `<div style="font-weight:700;margin-top:2px;">${safeTitle}</div>` +
         `<div style="color:#64748b;margin-top:2px;">${safeLoc}</div>` +
-        `<a href="track_report.php?id=${encodeURIComponent(m.id)}" style="display:inline-block;margin-top:6px;color:#2563eb;font-weight:700;">Open Ticket →</a>` +
+        `<a href="track_report.php?id=${encodeURIComponent(m.id)}" style="display:inline-block;margin-top:6px;color:#128a3e;font-weight:700;">Open Ticket →</a>` +
         `</div>`
       );
     });

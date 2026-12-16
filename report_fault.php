@@ -210,7 +210,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }).setView(start, 15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
   const fence = [[BOUNDS.minLat, BOUNDS.minLng], [BOUNDS.maxLat, BOUNDS.maxLng]];
-  L.rectangle(fence, { color: '#2563eb', weight: 1.5, fillOpacity: 0.06 }).addTo(map);
+  L.rectangle(fence, { color: '#128a3e', weight: 1.5, fillOpacity: 0.06 }).addTo(map);
   const marker = L.marker(start, { draggable: true }).addTo(map);
   window._faultMap = map;
   window._faultMarker = marker;

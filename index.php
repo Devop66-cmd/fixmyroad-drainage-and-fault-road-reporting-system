@@ -13,60 +13,71 @@ $recentReports = $pdo->query('SELECT id, title, category, location, status, prio
 $liveFeedNotices = get_live_official_notices();
 
 require_once __DIR__ . '/includes/header.php';
+$viewer = current_user();
 ?>
 
-<div class="container stack-lg">
-  <!-- Hero Section -->
-  <section class="hero-card split-3-2" style="align-items: center;">
-    <div class="stack-md">
-      <div class="hero-eyebrow">Kansanga, Makindye Division · Pilot Platform</div>
-      <h1 class="hero-title">Report road potholes &amp; blocked drains faster in Kansanga.</h1>
-      <p class="hero-text">
-        FixMyRoad connects Kansanga residents directly with municipal field crews along Ggaba Road, Kiwafu, Nabutiti, and KIU Junction — with live GPS pinning, SLA tracking, and 48-hour citizen verification.
+<section class="home-hero">
+  <div class="home-hero-inner">
+    <div>
+      <div class="home-kicker">Kansanga · Makindye · Kampala</div>
+      <h1 class="home-title">Report a broken road or a blocked drain.</h1>
+      <p class="home-lead">
+        Pin the fault on the Kansanga map, send a photo, and follow the crew until you confirm the repair.
       </p>
-      <div class="flex-wrap-gap">
-        <?php $viewer = current_user(); ?>
+      <div class="flex-wrap-gap" style="margin-top:22px;">
         <?php if (!$viewer || user_can($viewer, 'report_fault')): ?>
-          <a href="report_fault.php" class="btn btn-primary">+ Report a Fault Now</a>
+          <a href="report_fault.php" class="btn btn-primary">Report a fault</a>
         <?php endif; ?>
         <?php if (!$viewer): ?>
-          <a href="login.php" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">Sign In to Portal</a>
+          <a href="login.php" class="btn btn-outline">Sign in</a>
         <?php else: ?>
-          <a href="<?= e(role_home($viewer['role'])) ?>" class="btn btn-outline" style="background:#1e293b; border-color:#334155; color:#ffffff;">Open My Desk</a>
+          <a href="<?= e(role_home($viewer['role'])) ?>" class="btn btn-outline">Open my desk</a>
         <?php endif; ?>
-        <a href="public_data.php" class="btn" style="color:#cbd5e1;">View Public Data →</a>
+        <a href="public_data.php" class="btn btn-dark">Public ledger</a>
       </div>
     </div>
-
-    <div class="grid-2">
-      <div class="stat-tile">
-        <div class="stat-tile-label">Logged Faults</div>
-        <div class="stat-tile-value tabular-nums"><?= $totalReports ?></div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-label">Resolved</div>
-        <div class="stat-tile-value tabular-nums" style="color:#34d399;"><?= $resolvedReports ?></div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-label">Active Repairs</div>
-        <div class="stat-tile-value tabular-nums" style="color:#38bdf8;"><?= $inProgressReports ?></div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-label">Resolution Rate</div>
-        <div class="stat-tile-value tabular-nums" style="color:#fbbf24;"><?= $resolutionRate ?>%</div>
-      </div>
+    <div class="home-logo-wrap">
+      <img src="assets/logo.jpg" alt="FixMyRoad logo: a road and a drain inside a ring" class="home-logo" width="280" height="280">
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Active Official Notices Summary -->
+<div class="home-stats">
+  <div class="home-stat"><strong class="tabular-nums"><?= $totalReports ?></strong><span>Logged faults</span></div>
+  <div class="home-stat"><strong class="tabular-nums"><?= $resolvedReports ?></strong><span>Resolved</span></div>
+  <div class="home-stat"><strong class="tabular-nums"><?= $inProgressReports ?></strong><span>Active repairs</span></div>
+  <div class="home-stat"><strong class="tabular-nums"><?= $resolutionRate ?>%</strong><span>Resolution rate</span></div>
+</div>
+
+<section class="home-section">
+  <h2 class="section-title" style="margin-bottom:14px;">How a report moves</h2>
+  <div class="home-steps">
+    <article class="home-step">
+      <div class="home-step-num">1</div>
+      <h3>Pin it in Kansanga</h3>
+      <p>Drop a GPS pin inside the pilot area and add a photo. Places outside Kansanga are turned away.</p>
+    </article>
+    <article class="home-step">
+      <div class="home-step-num">2</div>
+      <h3>A crew is assigned</h3>
+      <p>A supervisor sends the ticket to a field officer. You can watch the status on the live map.</p>
+    </article>
+    <article class="home-step">
+      <div class="home-step-num">3</div>
+      <h3>You confirm the fix</h3>
+      <p>After the repair, you have 48 hours to close the ticket or send it back.</p>
+    </article>
+  </div>
+</section>
+
+<div class="home-section stack-lg">
   <?php if (!empty($liveFeedNotices)): ?>
     <section class="card stack-md">
       <div class="row-between">
         <div>
-          <h2 class="section-title">Active Official Notices</h2>
-          <p class="text-xs text-muted">Municipal advisories currently in effect for Kansanga residents.</p>
+          <h2 class="section-title">Active official notices</h2>
+          <p class="text-xs text-muted">Advisories currently in effect for Kansanga.</p>
         </div>
-        <a href="dashboard.php" class="text-xs font-bold text-primary">Filter in Feed →</a>
       </div>
       <div class="grid-3">
         <?php foreach (array_slice($liveFeedNotices, 0, 3) as $n):
@@ -84,11 +95,10 @@ require_once __DIR__ . '/includes/header.php';
     </section>
   <?php endif; ?>
 
-  <!-- Recent Kansanga Reports -->
   <section class="card stack-md">
     <div class="row-between">
-      <h2 class="section-title">Recent Kansanga Fault Reports</h2>
-      <a href="public_data.php" class="text-xs font-bold text-primary">View All Records →</a>
+      <h2 class="section-title">Recent Kansanga reports</h2>
+      <a href="public_data.php" class="text-xs font-bold text-primary">View all records</a>
     </div>
     <div class="list-divider">
       <?php foreach ($recentReports as $r):
