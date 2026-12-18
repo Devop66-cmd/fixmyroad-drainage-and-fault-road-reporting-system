@@ -75,7 +75,9 @@
       <div class="footer-title">Portal</div>
       <div class="footer-links">
         <a href="/public-data">Public Transparency</a>
-        <a href="/map">Live Kansanga Map</a>
+        @if($authUser)
+          <a href="/map">Live Kansanga Map</a>
+        @endif
         @if(!$authUser || \App\Support\Portal::can($authUser->toArray(), 'report_fault'))
           <a href="/report">Report a Fault</a>
         @endif
