@@ -3,7 +3,9 @@
 <div class="container-medium stack-lg">
   <h1 class="page-title">{{ $user['name'] }}</h1>
   <p class="page-subtitle">{{ $user['email'] }} · {{ $user['role'] }}</p>
-  <div class="hero-card"><div class="hero-eyebrow">Kansanga Community Hero Standing</div><div style="font-size:24px;font-weight:800;">{{ $hero['tier'] }} · {{ $hero['points'] }} pts</div></div>
+  @if(\App\Support\Portal::can($user, 'view_own_reports'))
+    <div class="hero-card"><div class="hero-eyebrow">Kansanga Community Hero Standing</div><div style="font-size:24px;font-weight:800;">{{ $hero['tier'] }} · {{ $hero['points'] }} pts</div></div>
+  @endif
   <form method="POST" action="/profile" class="card stack-sm">
     @csrf
     <input type="hidden" name="action" value="update_profile">

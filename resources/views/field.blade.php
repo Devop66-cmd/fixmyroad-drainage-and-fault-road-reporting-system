@@ -20,7 +20,7 @@
       <button class="btn btn-primary" type="submit">Save Field Update</button>
     </form>
   @empty
-    <div class="card text-sm text-muted">No open work orders are assigned to you.</div>
+    <div class="card text-sm text-muted">{{ $allCrews ? 'No active work orders are available.' : 'No open work orders are assigned to you.' }}</div>
   @endforelse
   <h2 class="section-title">Preventive Drainage & Road Maintenance Cycles</h2>
   @forelse($tasks as $pm)
@@ -35,7 +35,7 @@
       <button class="btn btn-success" type="submit">Complete Inspection Cycle</button>
     </form>
   @empty
-    <p class="text-sm text-muted">No open maintenance cycles are assigned to you.</p>
+    <p class="text-sm text-muted">{{ $allCrews ? 'No open maintenance cycles are available.' : 'No open maintenance cycles are assigned to you.' }}</p>
   @endforelse
 </div>
 @endsection

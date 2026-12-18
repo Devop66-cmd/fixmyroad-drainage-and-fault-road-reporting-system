@@ -114,14 +114,18 @@
       @foreach($users as $u)
         <div class="card stack-sm">
           <strong>{{ $u['name'] }}</strong> · {{ $u['email'] }} · {{ $u['role'] }} · {{ $u['account_status'] }}
-          <form method="POST" action="/admin" class="flex-wrap-gap">
-            @csrf
-            <input type="hidden" name="action" value="change_user_role">
-            <input type="hidden" name="user_id" value="{{ $u['id'] }}">
-            <select name="new_role" class="form-control" style="width:auto;">@foreach(\App\Support\Portal::ROLES as $role)<option {{ $u['role']===$role?'selected':'' }}>{{ $role }}</option>@endforeach</select>
-            <button class="btn btn-dark btn-sm" type="submit">Change Role</button>
-          </form>
-          <form method="POST" action="/admin">@csrf<input type="hidden" name="action" value="toggle_user_status"><input type="hidden" name="user_id" value="{{ $u['id'] }}"><button class="btn btn-outline btn-sm" type="submit">{{ $u['account_status']==='active'?'Block':'Activate' }}</button></form>
+          @if(\App\Support\Portal::protectedAccount($u, $user))
+            <div class="text-xs text-muted">This protected account cannot be changed here.</div>
+          @else
+            <form method="POST" action="/admin" class="flex-wrap-gap">
+              @csrf
+              <input type="hidden" name="action" value="change_user_role">
+              <input type="hidden" name="user_id" value="{{ $u['id'] }}">
+              <select name="new_role" class="form-control" style="width:auto;">@foreach(\App\Support\Portal::ROLES as $role)<option {{ $u['role']===$role?'selected':'' }}>{{ $role }}</option>@endforeach</select>
+              <button class="btn btn-dark btn-sm" type="submit">Change Role</button>
+            </form>
+            <form method="POST" action="/admin">@csrf<input type="hidden" name="action" value="toggle_user_status"><input type="hidden" name="user_id" value="{{ $u['id'] }}"><button class="btn btn-outline btn-sm" type="submit">{{ $u['account_status']==='active'?'Block':'Activate' }}</button></form>
+          @endif
         </div>
       @endforeach
     @elseif($tab === 'sla')

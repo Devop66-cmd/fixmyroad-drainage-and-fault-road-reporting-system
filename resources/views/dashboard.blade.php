@@ -11,11 +11,15 @@
         @endif
       </div>
       <nav class="sidebar-nav">
-        <a class="sidebar-link {{ $scope === 'mine' ? 'active' : '' }}" href="/dashboard?scope=mine"><span>My reports</span><span>{{ $mineCount }}</span></a>
-        @if($user['role'] === 'Local Council')
+        @if(\App\Support\Portal::can($user, 'view_own_reports'))
+          <a class="sidebar-link {{ $scope === 'mine' ? 'active' : '' }}" href="/dashboard?scope=mine"><span>My reports</span><span>{{ $mineCount }}</span></a>
+        @endif
+        @if(\App\Support\Portal::can($user, 'view_parish_reports'))
           <a class="sidebar-link {{ $scope === 'parish' ? 'active' : '' }}" href="/dashboard?scope=parish"><span>Parish feed</span><span>{{ $allCount }}</span></a>
         @endif
-        <a class="sidebar-link {{ $scope === 'all' ? 'active' : '' }}" href="/dashboard?scope=all"><span>Community Feed</span><span>{{ $allCount }}</span></a>
+        @if(\App\Support\Portal::can($user, 'view_community_feed'))
+          <a class="sidebar-link {{ $scope === 'all' ? 'active' : '' }}" href="/dashboard?scope=all"><span>Community Feed</span><span>{{ $allCount }}</span></a>
+        @endif
         @if(\App\Support\Portal::can($user, 'report_fault'))
           <a class="sidebar-link" href="/report">+ Report New Fault</a>
         @endif

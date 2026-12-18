@@ -3,7 +3,9 @@
 <div class="container stack-lg">
   <div class="page-header">
     <h1 class="page-title">Live Kansanga Map & Alerts</h1>
-    <form method="POST" action="/map">@csrf<input type="hidden" name="action" value="mark_all_read"><button class="btn btn-dark" type="submit">Mark all read</button></form>
+    @if($hasUnread)
+      <form method="POST" action="/map">@csrf<input type="hidden" name="action" value="mark_all_read"><button class="btn btn-dark" type="submit">Mark all read</button></form>
+    @endif
   </div>
   <div class="flex-wrap-gap">
     <span><span class="map-dot" style="background:#111;"></span> Pending</span>
