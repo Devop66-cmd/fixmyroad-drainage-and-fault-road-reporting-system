@@ -191,21 +191,35 @@ class ReportController extends Controller
         if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
             return null;
         }
-        $name = 'fault_'.date('Ymd_His').'_'.bin2hex(random_bytes(3)).'.jpg';
-        $dest = public_path('uploads/'.$name);
-        if (!is_dir(dirname($dest))) {
-            mkdir(dirname($dest), 0775, true);
+        $baseName = 'fault_'.date('Ymd_His').'_'.bin2hex(random_bytes(3));
+        $uploadDirectory = public_path('uploads');
+        if (!is_dir($uploadDirectory)) {
+            mkdir($uploadDirectory, 0775, true);
         }
-        $src = match ($mime) {
-            'image/png' => @imagecreatefrompng($file->getRealPath()),
+
+        $canReencode = function_exists('imagejpeg') && function_exists('imagedestroy');
+        $src = $canReencode ? match ($mime) {
+            'image/png' => function_exists('imagecreatefrompng') ? @imagecreatefrompng($file->getRealPath()) : false,
             'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file->getRealPath()) : false,
-            default => @imagecreatefromjpeg($file->getRealPath()),
-        };
+            default => function_exists('imagecreatefromjpeg') ? @imagecreatefromjpeg($file->getRealPath()) : false,
+        } : false;
+
         if ($src) {
-            imagejpeg($src, $dest, 75);
+            $name = $baseName.'.jpg';
+            $dest = $uploadDirectory.DIRECTORY_SEPARATOR.$name;
+            $saved = @imagejpeg($src, $dest, 75);
             imagedestroy($src);
-            return 'uploads/'.$name;
+            if ($saved) {
+                return 'uploads/'.$name;
+            }
         }
+
+        $extension = match ($mime) {
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => 'jpg',
+        };
+        $name = $baseName.'.'.$extension;
         $file->move(public_path('uploads'), $name);
         return 'uploads/'.$name;
     }
