@@ -95,7 +95,7 @@ class Portal
             return true;
         }
         $allowed = [
-            'Supervisor' => ['update_report', 'bulk_update_reports', 'create_maintenance', 'update_maintenance_status', 'run_sla_sweep'],
+            'Supervisor' => ['update_report', 'bulk_update_reports', 'create_maintenance', 'update_maintenance_status', 'save_sla_settings', 'run_sla_sweep'],
             'Page Moderator' => ['create_notice', 'update_notice_expiry', 'toggle_notice_archive', 'delete_notice'],
         ];
         return in_array($action, $allowed[$role] ?? [], true);
@@ -129,9 +129,9 @@ class Portal
     public static function saveSettings(array $pairs): void
     {
         foreach ($pairs as $key => $value) {
-            DB::statement(
-                'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
-                [$key, (string) $value]
+            DB::table('settings')->updateOrInsert(
+                ['setting_key' => $key],
+                ['setting_value' => (string) $value]
             );
         }
     }
@@ -286,7 +286,7 @@ class Portal
     public static function liveNotices(): array
     {
         return array_map(fn ($row) => (array) $row, DB::select(
-            "SELECT * FROM official_notices WHERE status = 'active' AND (expires_at IS NULL OR expires_at >= CURDATE()) ORDER BY FIELD(category, 'Emergency', 'Maintenance', 'General Announcement'), created_at DESC"
+            "SELECT * FROM official_notices WHERE status = 'active' AND (expires_at IS NULL OR expires_at >= CURRENT_DATE) ORDER BY CASE category WHEN 'Emergency' THEN 0 WHEN 'Maintenance' THEN 1 WHEN 'General Announcement' THEN 2 ELSE 3 END, created_at DESC"
         ));
     }
 
