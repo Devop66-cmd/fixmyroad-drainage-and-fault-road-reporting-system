@@ -22,7 +22,7 @@ class FieldController extends Controller
             $orders = Portal::rows("SELECT * FROM reports WHERE status IN ('Pending','In Progress') AND LOWER(assigned_officer) = LOWER(?) ORDER BY created_at DESC", [$user['name']]);
             $tasks = Portal::rows("SELECT * FROM maintenance_tasks WHERE status <> 'Completed' AND LOWER(assigned_officer) = LOWER(?) ORDER BY next_due_date ASC", [$user['name']]);
         }
-        return view('field', ['user' => $user, 'orders' => $orders, 'tasks' => $tasks]);
+        return view('field', ['user' => $user, 'orders' => $orders, 'tasks' => $tasks, 'allCrews' => $allCrews]);
     }
 
     private function update(Request $request, array $user, bool $allCrews)

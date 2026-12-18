@@ -17,9 +17,14 @@ class DashboardController extends Controller
         if ($request->isMethod('post') && $request->input('action') === 'toggle_upvote') {
             return $this->upvote($request, $user);
         }
-        $scope = (string) $request->query('scope', $user['role'] === 'Local Council' ? 'parish' : 'mine');
-        if (!in_array($scope, ['mine', 'all', 'parish'], true)) {
-            $scope = 'mine';
+        $defaultScope = $user['role'] === 'Local Council'
+            ? 'parish'
+            : (Portal::can($user, 'view_own_reports') ? 'mine' : 'all');
+        $scope = (string) $request->query('scope', $defaultScope);
+        if (!in_array($scope, ['mine', 'all', 'parish'], true)
+            || ($scope === 'mine' && !Portal::can($user, 'view_own_reports'))
+            || ($scope === 'parish' && !Portal::can($user, 'view_parish_reports'))) {
+            $scope = $defaultScope;
         }
         $status = (string) $request->query('status', 'All');
         $reports = Portal::rows('SELECT * FROM reports ORDER BY created_at DESC');

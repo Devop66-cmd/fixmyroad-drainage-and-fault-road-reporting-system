@@ -37,7 +37,12 @@ class PageController extends Controller
             "SELECT * FROM notifications WHERE target_role = 'All' OR target_role = ? ORDER BY created_at DESC LIMIT 30",
             [$user->role]
         );
-        return view('map', ['reports' => $reports, 'notes' => $notes, 'status' => $status]);
+        return view('map', [
+            'reports' => $reports,
+            'notes' => $notes,
+            'status' => $status,
+            'hasUnread' => count(array_filter($notes, fn ($note) => !(int) ($note['is_read'] ?? 0))) > 0,
+        ]);
     }
 
     public function ledger(Request $request)
